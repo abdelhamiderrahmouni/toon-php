@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace Toon;
@@ -38,15 +39,15 @@ final class Encoders
         $encodedKey = Primitives::encodeKey($key);
 
         if (Normalize::isJsonPrimitive($value)) {
-            $writer->push($depth, $encodedKey . ': ' . Primitives::encodePrimitive($value, $options->delimiter));
+            $writer->push($depth, $encodedKey.': '.Primitives::encodePrimitive($value, $options->delimiter));
         } elseif (Normalize::isJsonArray($value)) {
             self::encodeArray($key, $value, $writer, $depth, $options);
         } elseif (Normalize::isJsonObject($value)) {
             $nestedKeys = array_keys($value);
             if (count($nestedKeys) === 0) {
-                $writer->push($depth, $encodedKey . ':');
+                $writer->push($depth, $encodedKey.':');
             } else {
-                $writer->push($depth, $encodedKey . ':');
+                $writer->push($depth, $encodedKey.':');
                 self::encodeObject($value, $writer, $depth + 1, $options);
             }
         }
@@ -62,24 +63,27 @@ final class Encoders
                 'lengthMarker' => $options->lengthMarker,
             ]);
             $writer->push($depth, $header);
+
             return;
         }
 
         if (Normalize::isArrayOfPrimitives($value)) {
             self::encodeInlinePrimitiveArray($key, $value, $writer, $depth, $options);
+
             return;
         }
 
         if (Normalize::isArrayOfArrays($value)) {
             $allPrimitiveArrays = true;
             foreach ($value as $arr) {
-                if (!Normalize::isArrayOfPrimitives($arr)) {
+                if (! Normalize::isArrayOfPrimitives($arr)) {
                     $allPrimitiveArrays = false;
                     break;
                 }
             }
             if ($allPrimitiveArrays) {
                 self::encodeArrayOfArraysAsListItems($key, $value, $writer, $depth, $options);
+
                 return;
             }
         }
@@ -91,6 +95,7 @@ final class Encoders
             } else {
                 self::encodeMixedArrayAsListItems($key, $value, $writer, $depth, $options);
             }
+
             return;
         }
 
@@ -120,7 +125,7 @@ final class Encoders
             if (Normalize::isArrayOfPrimitives($arr)) {
                 // inline array as list item value: omit trailing colon after [n]
                 $inline = self::formatInlineArray($arr, $options->delimiter, null, $options->lengthMarker, false);
-                $writer->push($depth + 1, Constants::LIST_ITEM_PREFIX . $inline);
+                $writer->push($depth + 1, Constants::LIST_ITEM_PREFIX.$inline);
             }
         }
     }
@@ -132,14 +137,15 @@ final class Encoders
             'delimiter' => $delimiter,
             'lengthMarker' => $lengthMarker,
         ]);
-        if (!$trailingColon && str_ends_with($header, Constants::COLON)) {
+        if (! $trailingColon && str_ends_with($header, Constants::COLON)) {
             $header = substr($header, 0, -1);
         }
         $joinedValue = Primitives::joinEncodedValues($values, $delimiter);
         if (count($values) === 0) {
             return $header;
         }
-        return $header . ' ' . $joinedValue;
+
+        return $header.' '.$joinedValue;
     }
 
     // Array of objects (tabular format)
@@ -163,7 +169,7 @@ final class Encoders
         }
 
         $firstRow = $rows[0];
-        if (!is_array($firstRow)) {
+        if (! is_array($firstRow)) {
             return null;
         }
         $firstKeys = array_keys($firstRow);
@@ -181,7 +187,7 @@ final class Encoders
     public static function isTabularArray(array $rows, array $header): bool
     {
         foreach ($rows as $row) {
-            if (!is_array($row)) {
+            if (! is_array($row)) {
                 return false;
             }
             $keys = array_keys($row);
@@ -191,14 +197,15 @@ final class Encoders
             }
 
             foreach ($header as $key) {
-                if (!array_key_exists($key, $row)) {
+                if (! array_key_exists($key, $row)) {
                     return false;
                 }
-                if (!Normalize::isJsonPrimitive($row[$key])) {
+                if (! Normalize::isJsonPrimitive($row[$key])) {
                     return false;
                 }
             }
         }
+
         return true;
     }
 
@@ -226,12 +233,12 @@ final class Encoders
 
         foreach ($items as $item) {
             if (Normalize::isJsonPrimitive($item)) {
-                $writer->push($depth + 1, Constants::LIST_ITEM_PREFIX . Primitives::encodePrimitive($item, $options->delimiter));
+                $writer->push($depth + 1, Constants::LIST_ITEM_PREFIX.Primitives::encodePrimitive($item, $options->delimiter));
             } elseif (Normalize::isJsonArray($item)) {
                 if (Normalize::isArrayOfPrimitives($item)) {
                     // omit trailing colon for inline array inside list
                     $inline = self::formatInlineArray($item, $options->delimiter, null, $options->lengthMarker, false);
-                    $writer->push($depth + 1, Constants::LIST_ITEM_PREFIX . $inline);
+                    $writer->push($depth + 1, Constants::LIST_ITEM_PREFIX.$inline);
                 }
                 // Note: complex arrays inside mixed arrays are not rendered here, mirroring TS behavior
             } elseif (Normalize::isJsonObject($item)) {
@@ -245,6 +252,7 @@ final class Encoders
         $keys = array_keys($obj);
         if (count($keys) === 0) {
             $writer->push($depth, Constants::LIST_ITEM_MARKER);
+
             return;
         }
 
@@ -253,11 +261,11 @@ final class Encoders
         $firstValue = $obj[$firstKey];
 
         if (Normalize::isJsonPrimitive($firstValue)) {
-            $writer->push($depth, Constants::LIST_ITEM_PREFIX . $encodedKey . ': ' . Primitives::encodePrimitive($firstValue, $options->delimiter));
+            $writer->push($depth, Constants::LIST_ITEM_PREFIX.$encodedKey.': '.Primitives::encodePrimitive($firstValue, $options->delimiter));
         } elseif (Normalize::isJsonArray($firstValue)) {
             if (Normalize::isArrayOfPrimitives($firstValue)) {
                 $formatted = self::formatInlineArray($firstValue, $options->delimiter, $firstKey, $options->lengthMarker, true);
-                $writer->push($depth, Constants::LIST_ITEM_PREFIX . $formatted);
+                $writer->push($depth, Constants::LIST_ITEM_PREFIX.$formatted);
             } elseif (Normalize::isArrayOfObjects($firstValue)) {
                 $header = self::detectTabularHeader($firstValue);
                 if ($header !== null) {
@@ -267,23 +275,23 @@ final class Encoders
                         'delimiter' => $options->delimiter,
                         'lengthMarker' => $options->lengthMarker,
                     ]);
-                    $writer->push($depth, Constants::LIST_ITEM_PREFIX . $headerStr);
+                    $writer->push($depth, Constants::LIST_ITEM_PREFIX.$headerStr);
                     self::writeTabularRows($firstValue, $header, $writer, $depth + 1, $options);
                 } else {
-                    $writer->push($depth, Constants::LIST_ITEM_PREFIX . $encodedKey . '[' . count($firstValue) . ']:');
+                    $writer->push($depth, Constants::LIST_ITEM_PREFIX.$encodedKey.'['.count($firstValue).']:');
                     foreach ($firstValue as $item) {
                         self::encodeObjectAsListItem($item, $writer, $depth + 1, $options);
                     }
                 }
             } else {
                 // Complex arrays on separate lines
-                $writer->push($depth, Constants::LIST_ITEM_PREFIX . $encodedKey . '[' . count($firstValue) . ']:');
+                $writer->push($depth, Constants::LIST_ITEM_PREFIX.$encodedKey.'['.count($firstValue).']:');
                 foreach ($firstValue as $item) {
                     if (Normalize::isJsonPrimitive($item)) {
-                        $writer->push($depth + 1, Constants::LIST_ITEM_PREFIX . Primitives::encodePrimitive($item, $options->delimiter));
+                        $writer->push($depth + 1, Constants::LIST_ITEM_PREFIX.Primitives::encodePrimitive($item, $options->delimiter));
                     } elseif (Normalize::isJsonArray($item) && Normalize::isArrayOfPrimitives($item)) {
                         $inline = self::formatInlineArray($item, $options->delimiter, null, $options->lengthMarker, false);
-                        $writer->push($depth + 1, Constants::LIST_ITEM_PREFIX . $inline);
+                        $writer->push($depth + 1, Constants::LIST_ITEM_PREFIX.$inline);
                     } elseif (Normalize::isJsonObject($item)) {
                         self::encodeObjectAsListItem($item, $writer, $depth + 1, $options);
                     }
@@ -292,9 +300,9 @@ final class Encoders
         } elseif (Normalize::isJsonObject($firstValue)) {
             $nestedKeys = array_keys($firstValue);
             if (count($nestedKeys) === 0) {
-                $writer->push($depth, Constants::LIST_ITEM_PREFIX . $encodedKey . ':');
+                $writer->push($depth, Constants::LIST_ITEM_PREFIX.$encodedKey.':');
             } else {
-                $writer->push($depth, Constants::LIST_ITEM_PREFIX . $encodedKey . ':');
+                $writer->push($depth, Constants::LIST_ITEM_PREFIX.$encodedKey.':');
                 self::encodeObject($firstValue, $writer, $depth + 2, $options);
             }
         }

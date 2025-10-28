@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace Toon;
@@ -7,6 +8,7 @@ final class LineWriter
 {
     /** @var string[] */
     private array $lines = [];
+
     private string $indentationString;
 
     public function __construct(int $indentSize)
@@ -17,7 +19,7 @@ final class LineWriter
     public function push(int $depth, string $content): void
     {
         $indent = str_repeat($this->indentationString, $depth);
-        $this->lines[] = $indent . $content;
+        $this->lines[] = $indent.$content;
     }
 
     public function toString(): string

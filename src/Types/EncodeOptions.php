@@ -11,7 +11,9 @@ namespace Toon\Types;
 final class EncodeOptions
 {
     public ?int $indent = null;
+
     public ?string $delimiter = null;
+
     /** @var string|false|null */
     public $lengthMarker = null; // '#' | false | null
 }

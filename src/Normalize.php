@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace Toon;
@@ -15,7 +16,7 @@ final class Normalize
      * - objects: public properties to associative arrays
      * - Traversable: converted to arrays
      *
-     * @param mixed $value
+     * @param  mixed  $value
      * @return mixed
      */
     public static function normalizeValue($value)
@@ -35,6 +36,7 @@ final class Normalize
             if (is_infinite($value) || is_nan($value)) {
                 return null;
             }
+
             return $value;
         }
 
@@ -47,6 +49,7 @@ final class Normalize
             foreach ($value as $k => $v) {
                 $result[$k] = self::normalizeValue($v);
             }
+
             return $result;
         }
 
@@ -55,6 +58,7 @@ final class Normalize
             foreach ($arr as $k => $v) {
                 $arr[$k] = self::normalizeValue($v);
             }
+
             return $arr;
         }
 
@@ -64,6 +68,7 @@ final class Normalize
             foreach ($props as $k => $v) {
                 $result[(string) $k] = self::normalizeValue($v);
             }
+
             return $result;
         }
 
@@ -83,45 +88,51 @@ final class Normalize
 
     public static function isJsonObject($value): bool
     {
-        return is_array($value) && !self::isListArray($value);
+        return is_array($value) && ! self::isListArray($value);
     }
 
     public static function isArrayOfPrimitives(array $value): bool
     {
-        if (!self::isListArray($value)) {
+        if (! self::isListArray($value)) {
             return false;
         }
+
         foreach ($value as $item) {
-            if (!self::isJsonPrimitive($item)) {
+            if (! self::isJsonPrimitive($item)) {
                 return false;
             }
         }
+
         return true;
     }
 
     public static function isArrayOfArrays(array $value): bool
     {
-        if (!self::isListArray($value)) {
+        if (! self::isListArray($value)) {
             return false;
         }
+
         foreach ($value as $item) {
-            if (!(is_array($item) && self::isListArray($item))) {
+            if (! (is_array($item) && self::isListArray($item))) {
                 return false;
             }
         }
+
         return true;
     }
 
     public static function isArrayOfObjects(array $value): bool
     {
-        if (!self::isListArray($value)) {
+        if (! self::isListArray($value)) {
             return false;
         }
+
         foreach ($value as $item) {
-            if (!(is_array($item) && !self::isListArray($item))) {
+            if (! (is_array($item) && ! self::isListArray($item))) {
                 return false;
             }
         }
+
         return true;
     }
 
@@ -134,6 +145,7 @@ final class Normalize
             }
             $i++;
         }
+
         return true;
     }
 

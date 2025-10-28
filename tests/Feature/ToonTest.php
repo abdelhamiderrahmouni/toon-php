@@ -2,8 +2,9 @@
 
 declare(strict_types=1);
 
-use function Toon\encode;
 use Toon\Types\EncodeOptions;
+
+use function Toon\encode;
 
 test('encodes primitive string unquoted when safe', function () {
     expect(encode('hello'))->toBe('hello');
@@ -29,7 +30,7 @@ test('encodes object with primitive properties', function () {
         'active' => true,
     ];
 
-    $expected = <<<TXT
+    $expected = <<<'TXT'
 name: A
 age: 30
 active: true
@@ -44,7 +45,7 @@ test('quotes invalid keys but not valid ones', function () {
         'Valid_Key' => 2,
     ];
 
-    $expected = <<<TXT
+    $expected = <<<'TXT'
 "has space": 1
 Valid_Key: 2
 TXT;
@@ -57,7 +58,7 @@ test('inline primitive array as object value', function () {
         'tags' => ['x', 'y', 'z'],
     ];
 
-    $expected = <<<TXT
+    $expected = <<<'TXT'
 tags:[3]: x,y,z
 TXT;
 
@@ -67,7 +68,7 @@ TXT;
 test('top-level primitive array encodes inline with length header', function () {
     $input = [1, 2, 3];
 
-    $expected = <<<TXT
+    $expected = <<<'TXT'
 [3]: 1,2,3
 TXT;
 
@@ -82,7 +83,7 @@ test('array of arrays of primitives: header + list items with inline arrays', fu
         ],
     ];
 
-    $expected = <<<TXT
+    $expected = <<<'TXT'
 rows:[2]:
   - [2] 1,2
   - [1] 3
@@ -99,7 +100,7 @@ test('array of objects (uniform, primitive-only) renders as tabular', function (
         ],
     ];
 
-    $expected = <<<TXT
+    $expected = <<<'TXT'
 rows:[2]{id,name}:
   1,a
   2,b
@@ -117,7 +118,7 @@ test('tabular detection fails when keys differ or non-primitives appear, falling
     ];
 
     // Fallback to list items; each object is rendered as a list entry.
-    $expected = <<<TXT
+    $expected = <<<'TXT'
 rows:[2]:
   - id: 1
     name: a
@@ -137,7 +138,7 @@ test('mixed arrays fall back to list items', function () {
         ],
     ];
 
-    $expected = <<<TXT
+    $expected = <<<'TXT'
 items:[4]:
   - 1
   - [2] a,b
@@ -149,7 +150,7 @@ TXT;
 });
 
 test('custom delimiter: tab in headers and row joining', function () {
-    $opts = new EncodeOptions();
+    $opts = new EncodeOptions;
     $opts->delimiter = "\t";
 
     $input = ['tags' => [1, 2, 3]];
@@ -161,12 +162,12 @@ test('custom delimiter: tab in headers and row joining', function () {
 });
 
 test('length marker "#" appears in array headers', function () {
-    $opts = new EncodeOptions();
+    $opts = new EncodeOptions;
     $opts->lengthMarker = '#';
 
     $input = ['tags' => [1, 2]];
 
-    $expected = "tags:[#2]: 1,2";
+    $expected = 'tags:[#2]: 1,2';
 
     expect(encode($input, $opts))->toBe($expected);
 });
@@ -174,7 +175,7 @@ test('length marker "#" appears in array headers', function () {
 test('empty arrays only render a header line', function () {
     $input = ['items' => []];
 
-    $expected = "items:[0]:";
+    $expected = 'items:[0]:';
 
     expect(encode($input))->toBe($expected);
 });
@@ -189,7 +190,7 @@ test('nested object indentation', function () {
         ],
     ];
 
-    $expected = <<<TXT
+    $expected = <<<'TXT'
 a:
   b: 1
   c:
@@ -218,7 +219,7 @@ test('non-finite numbers are normalized to null', function () {
 });
 
 test('custom indent affects nesting spaces', function () {
-    $opts = new EncodeOptions();
+    $opts = new EncodeOptions;
     $opts->indent = 4;
 
     $input = ['a' => ['b' => 1]];

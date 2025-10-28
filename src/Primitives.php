@@ -1,4 +1,5 @@
 <?php
+
 declare(strict_types=1);
 
 namespace Toon;
@@ -6,7 +7,7 @@ namespace Toon;
 final class Primitives
 {
     /**
-     * @param mixed $value string|int|float|bool|null
+     * @param  mixed  $value  string|int|float|bool|null
      */
     public static function encodePrimitive($value, ?string $delimiter = null): string
     {
@@ -28,6 +29,7 @@ final class Primitives
             if (is_infinite($value) || is_nan($value)) {
                 return Constants::NULL_LITERAL;
             }
+
             return (string) $value;
         }
 
@@ -40,7 +42,8 @@ final class Primitives
         if (self::isSafeUnquoted($value, $delimiter)) {
             return $value;
         }
-        return Constants::DOUBLE_QUOTE . self::escapeString($value) . Constants::DOUBLE_QUOTE;
+
+        return Constants::DOUBLE_QUOTE.self::escapeString($value).Constants::DOUBLE_QUOTE;
     }
 
     public static function escapeString(string $value): string
@@ -50,6 +53,7 @@ final class Primitives
         $value = str_replace("\n", '\\n', $value);
         $value = str_replace("\r", '\\r', $value);
         $value = str_replace("\t", '\\t', $value);
+
         return $value;
     }
 
@@ -104,7 +108,8 @@ final class Primitives
         if (self::isValidUnquotedKey($key)) {
             return $key;
         }
-        return Constants::DOUBLE_QUOTE . self::escapeString($key) . Constants::DOUBLE_QUOTE;
+
+        return Constants::DOUBLE_QUOTE.self::escapeString($key).Constants::DOUBLE_QUOTE;
     }
 
     public static function joinEncodedValues(array $values, string $delimiter = Constants::COMMA): string
@@ -112,6 +117,7 @@ final class Primitives
         $encoded = array_map(static function ($v) use ($delimiter): string {
             return Primitives::encodePrimitive($v, $delimiter);
         }, $values);
+
         return implode($delimiter, $encoded);
     }
 
@@ -129,18 +135,18 @@ final class Primitives
 
         if ($key !== null && $key !== '') {
             // key followed by colon
-            $header .= self::encodeKey($key) . Constants::COLON;
+            $header .= self::encodeKey($key).Constants::COLON;
         }
 
-        $header .= '[' . ($lengthMarker ?: '') . (string) $length;
+        $header .= '['.($lengthMarker ?: '').(string) $length;
         if ($delimiter !== Constants::DEFAULT_DELIMITER) {
             $header .= $delimiter;
         }
         $header .= ']';
 
         if (is_array($fields) && count($fields) > 0) {
-            $quotedFields = array_map(static fn(string $f) => self::encodeKey($f), $fields);
-            $header .= '{' . implode($delimiter, $quotedFields) . '}';
+            $quotedFields = array_map(static fn (string $f) => self::encodeKey($f), $fields);
+            $header .= '{'.implode($delimiter, $quotedFields).'}';
         }
 
         $header .= Constants::COLON;
