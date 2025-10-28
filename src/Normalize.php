@@ -15,11 +15,8 @@ final class Normalize
      * - arrays: list-arrays as arrays, associative arrays as objects
      * - objects: public properties to associative arrays
      * - Traversable: converted to arrays
-     *
-     * @param  mixed  $value
-     * @return mixed
      */
-    public static function normalizeValue($value)
+    public static function normalizeValue(mixed $value): mixed
     {
         if ($value === null) {
             return null;

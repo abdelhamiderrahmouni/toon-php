@@ -6,10 +6,7 @@ namespace Toon;
 
 final class Primitives
 {
-    /**
-     * @param  mixed  $value  string|int|float|bool|null
-     */
-    public static function encodePrimitive($value, ?string $delimiter = null): string
+    public static function encodePrimitive(string|int|float|bool|null $value, ?string $delimiter = null): string
     {
         $delimiter = $delimiter ?? Constants::COMMA;
 
@@ -52,9 +49,8 @@ final class Primitives
         $value = str_replace('"', '\\"', $value);
         $value = str_replace("\n", '\\n', $value);
         $value = str_replace("\r", '\\r', $value);
-        $value = str_replace("\t", '\\t', $value);
 
-        return $value;
+        return str_replace("\t", '\\t', $value);
     }
 
     public static function isSafeUnquoted(string $value, string $delimiter = Constants::COMMA): bool
@@ -76,15 +72,15 @@ final class Primitives
             return false;
         }
 
-        if (strpos($value, ':') !== false) {
+        if (str_contains($value, ':')) {
             return false;
         }
 
-        if (strpos($value, '"') !== false || strpos($value, '\\') !== false) {
+        if (str_contains($value, '"') || str_contains($value, '\\')) {
             return false;
         }
 
-        if (preg_match('/[\\[\\]\\{\\}]/', $value) === 1) {
+        if (preg_match('/[\[\]{}]/', $value) === 1) {
             return false;
         }
 
@@ -92,7 +88,7 @@ final class Primitives
             return false;
         }
 
-        if ($delimiter !== '' && strpos($value, $delimiter) !== false) {
+        if ($delimiter !== '' && str_contains($value, $delimiter)) {
             return false;
         }
 
@@ -161,8 +157,8 @@ final class Primitives
 
     private static function isNumericLike(string $value): bool
     {
-        return (bool) preg_match('/^-?\d+(?:\.\d+)?(?:e[+-]?\d+)?$/i', $value)
-            || (bool) preg_match('/^0\d+$/', $value);
+        return preg_match('/^-?\d+(?:\.\d+)?(?:e[+-]?\d+)?$/i', $value)
+            || preg_match('/^0\d+$/', $value);
     }
 
     private static function isNegativeZero(float $x): bool

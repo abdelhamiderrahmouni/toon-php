@@ -44,10 +44,8 @@ final class Encoders
             self::encodeArray($key, $value, $writer, $depth, $options);
         } elseif (Normalize::isJsonObject($value)) {
             $nestedKeys = array_keys($value);
-            if (count($nestedKeys) === 0) {
-                $writer->push($depth, $encodedKey.':');
-            } else {
-                $writer->push($depth, $encodedKey.':');
+            $writer->push($depth, $encodedKey.':');
+            if (count($nestedKeys) !== 0) {
                 self::encodeObject($value, $writer, $depth + 1, $options);
             }
         }
@@ -107,7 +105,7 @@ final class Encoders
     public static function encodeInlinePrimitiveArray(?string $prefix, array $values, LineWriter $writer, int $depth, ResolvedEncodeOptions $options): void
     {
         // top-level or object value: keep trailing colon in header
-        $formatted = self::formatInlineArray($values, $options->delimiter, $prefix, $options->lengthMarker, true);
+        $formatted = self::formatInlineArray($values, $options->delimiter, $prefix, $options->lengthMarker);
         $writer->push($depth, $formatted);
     }
 
@@ -264,7 +262,7 @@ final class Encoders
             $writer->push($depth, Constants::LIST_ITEM_PREFIX.$encodedKey.': '.Primitives::encodePrimitive($firstValue, $options->delimiter));
         } elseif (Normalize::isJsonArray($firstValue)) {
             if (Normalize::isArrayOfPrimitives($firstValue)) {
-                $formatted = self::formatInlineArray($firstValue, $options->delimiter, $firstKey, $options->lengthMarker, true);
+                $formatted = self::formatInlineArray($firstValue, $options->delimiter, $firstKey, $options->lengthMarker);
                 $writer->push($depth, Constants::LIST_ITEM_PREFIX.$formatted);
             } elseif (Normalize::isArrayOfObjects($firstValue)) {
                 $header = self::detectTabularHeader($firstValue);
@@ -299,10 +297,8 @@ final class Encoders
             }
         } elseif (Normalize::isJsonObject($firstValue)) {
             $nestedKeys = array_keys($firstValue);
-            if (count($nestedKeys) === 0) {
-                $writer->push($depth, Constants::LIST_ITEM_PREFIX.$encodedKey.':');
-            } else {
-                $writer->push($depth, Constants::LIST_ITEM_PREFIX.$encodedKey.':');
+            $writer->push($depth, Constants::LIST_ITEM_PREFIX.$encodedKey.':');
+            if (count($nestedKeys) !== 0) {
                 self::encodeObject($firstValue, $writer, $depth + 2, $options);
             }
         }
