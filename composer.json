@@ -1,0 +1,33 @@
+{
+    "name": "abdelhamiderrahmouni/toon-php",
+    "description": "Token-Oriented Object Notation – Associative arrays and JSON for LLMs at half the token cost. it is a PHP port of johannschopplich/toon.",
+    "type": "library",
+    "license": "MIT",
+    "autoload": {
+        "psr-4": {
+            "Toon\\": "src/",
+			"Tests\\": "tests/"
+        },
+		"files": [
+			"src/helpers.php"
+		]
+    },
+    "authors": [
+        {
+            "name": "Abdelhamid Errahmouni",
+            "email": "abdelhamid.errahmouni@gmail.com"
+        }
+    ],
+    "minimum-stability": "stable",
+    "require": {
+		"php": ">=8.0"
+	},
+    "require-dev": {
+        "pestphp/pest": "^4.1"
+    },
+    "config": {
+        "allow-plugins": {
+            "pestphp/pest-plugin": true
+        }
+    }
+}
