@@ -117,10 +117,12 @@ final class Primitives
         return implode($delimiter, $encoded);
     }
 
-    public static function formatHeader(
-        int $length,
-        ?array $options = null // ['key' => ?string, 'fields' => ?string[], 'delimiter' => ?string, 'lengthMarker' => '#'|false|null]
-    ): string {
+    /**
+     * @param int $length
+     * @param array|null $options // ['key' => ?string, 'fields' => ?string[], 'delimiter' => ?string, 'lengthMarker' => '#'|false|null]
+     * @return string
+     */
+    public static function formatHeader(int $length, ?array $options = null): string {
         $key = $options['key'] ?? null;
         /** @var string[]|null $fields */
         $fields = $options['fields'] ?? null;
@@ -131,13 +133,16 @@ final class Primitives
 
         if ($key !== null && $key !== '') {
             // key followed by colon
-            $header .= self::encodeKey($key).Constants::COLON;
+            // $header .= self::encodeKey($key).Constants::COLON;
+            $header .= self::encodeKey($key);
         }
 
-        $header .= '['.($lengthMarker ?: '').(string) $length;
+        $header .= '['.($lengthMarker ?: '').$length;
+
         if ($delimiter !== Constants::DEFAULT_DELIMITER) {
             $header .= $delimiter;
         }
+
         $header .= ']';
 
         if (is_array($fields) && count($fields) > 0) {

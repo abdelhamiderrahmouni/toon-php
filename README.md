@@ -1,6 +1,6 @@
 # Toon PHP
 
-Toon PHP encodes PHP associative arrays and objects into the TOON text format (Token‑Oriented Object Notation). It’s built first for PHP data structures—arrays and plain objects—and also works with JSON inputs by decoding them before encoding.
+Toon PHP encodes PHP associative arrays and objects into the TOON format ([Token‑Oriented Object Notation](https://github.com/johannschopplich/toon)). It’s built first for PHP data structures—arrays and plain objects—and also works with JSON inputs by decoding them before encoding.
 
 It favors:
 - Inline arrays for primitives
