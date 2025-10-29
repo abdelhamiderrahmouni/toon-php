@@ -14,51 +14,47 @@ function title(string $value): void
     echo c('-----------------------------------------------', 32)."\n";
 }
 
+title('Encoding basic associative array');
 
-title("Encoding basic associative array");
-
-echo \Toon\Toon::encode(["key" => "value"]);
+echo \Toon\Toon::encode(['key' => 'value']);
 echo "\n\n";
 
-
-title("Encoding Simple Array");
+title('Encoding Simple Array');
 
 $tags = ['php', 'yaml', 'encoding', 'toon'];
 
 echo \Toon\encode($tags);
 echo "\n\n";
 
-title("Encoding Arrays of Arrays and simple associative arrays");
+title('Encoding Arrays of Arrays and simple associative arrays');
 
 echo \Toon\encode([
- 'tags' => ['x', 'y', 'z'],
+    'tags' => ['x', 'y', 'z'],
 ]);
 echo "\n\n";
 
 $data = [
     'pairs' => [
         [1, 2],
-        [3, 4]
-    ]
+        [3, 4],
+    ],
 ];
 
 echo \Toon\toon_encode($data);
 echo "\n\n";
 
-
-title("Encoding Simple Object");
+title('Encoding Simple Object');
 
 $data = (object) [
-'name' => 'A',
-'age' => 30,
-'tags' => ['x', 'y'],
+    'name' => 'A',
+    'age' => 30,
+    'tags' => ['x', 'y'],
 ];
 
 echo \Toon\encode($data);
 echo "\n\n";
 
-
-title("Encoding Object with Nested Arrays");
+title('Encoding Object with Nested Arrays');
 
 $data = (object) [
     'users' => [
@@ -70,8 +66,7 @@ $data = (object) [
 echo \Toon\encode($data);
 echo "\n\n";
 
-
-title("Encoding Nested Array with Mixed Types");
+title('Encoding Nested Array with Mixed Types');
 
 $data = [
     'products' => [
@@ -84,8 +79,7 @@ $data = [
 echo \Toon\encode($data);
 echo "\n\n";
 
-
-title("Complex Data Structure Encoding");
+title('Complex Data Structure Encoding');
 
 $data = [
     'title' => 'Toon Encoding',
@@ -116,26 +110,25 @@ $data = [
     'preferences' => [],
 ];
 
-//echo c("// Json Representation:", 90)."\n";
-//echo json_encode($data, JSON_PRETTY_PRINT);
-//echo "\n\n";
-//echo c("// Toon Representation:", 90)."\n";
+// echo c("// Json Representation:", 90)."\n";
+// echo json_encode($data, JSON_PRETTY_PRINT);
+// echo "\n\n";
+// echo c("// Toon Representation:", 90)."\n";
 echo \Toon\toon_encode($data);
 echo "\n\n";
 
-
-title("Tabular formatting applies recursively:");
+title('Tabular formatting applies recursively:');
 
 $data = [
-    "items" => [
-    [
-        "users" => [
-        [ "id" => 1, "name" => 'Ada' ],
-        [ "id" => 2, "name" => 'Bob' ]
-      ],
-      "status" => 'active'
-    ]
-  ]
+    'items' => [
+        [
+            'users' => [
+                ['id' => 1, 'name' => 'Ada'],
+                ['id' => 2, 'name' => 'Bob'],
+            ],
+            'status' => 'active',
+        ],
+    ],
 ];
 
 echo \Toon\toon_encode($data);

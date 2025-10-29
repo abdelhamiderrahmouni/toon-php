@@ -5,6 +5,8 @@ declare(strict_types=1);
 namespace Toon;
 
 use DateTimeInterface;
+use JsonSerializable;
+use Stringable;
 use Traversable;
 
 final class Normalize
@@ -15,6 +17,10 @@ final class Normalize
      * - arrays: list-arrays as arrays, associative arrays as objects
      * - objects: public properties to associative arrays
      * - Traversable: converted to arrays
+     * - DateTimeInterface → ISO 8601 string (ATOM)
+     * - Stringable → (string)
+     * - JsonSerializable → jsonSerialize() then normalized
+     * - Enums → Backed: backing value; Unit: name (on PHP ≥ 8.1)
      */
     public static function normalizeValue(mixed $value): mixed
     {
@@ -42,6 +48,29 @@ final class Normalize
             return $value->format(DATE_ATOM);
         }
 
+        // Enum support (PHP 8.1+): use built-in enum interfaces
+        if ($value instanceof \UnitEnum) {
+            if ($value instanceof \BackedEnum) {
+                return self::normalizeValue($value->value);
+            }
+
+            return $value->name;
+        }
+
+        if ($value instanceof Stringable) {
+            return (string) $value;
+        }
+
+        if ($value instanceof JsonSerializable) {
+            try {
+                $serialized = $value->jsonSerialize();
+            } catch (\Throwable $_) {
+                return null;
+            }
+
+            return self::normalizeValue($serialized);
+        }
+
         if (is_array($value)) {
             return array_map(function ($v) {
                 return self::normalizeValue($v);
@@ -67,7 +96,7 @@ final class Normalize
             return $result;
         }
 
-        // resources, closures, unknowns
+        // resources, closures, unknowns → null
         return null;
     }
 
@@ -132,6 +161,12 @@ final class Normalize
     }
 
     private static function isListArray(array $arr): bool
+    {
+        // Use PHP 8.1+ native detection when available for accuracy and speed
+        return function_exists('array_is_list') ? array_is_list($arr) : self::fallbackIsList($arr);
+    }
+
+    private static function fallbackIsList(array $arr): bool
     {
         $i = 0;
         foreach ($arr as $k => $_) {

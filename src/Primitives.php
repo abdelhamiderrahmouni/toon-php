@@ -73,9 +73,10 @@ final class Primitives
             return false;
         }
 
-        if (str_contains($value, ':')) {
-            return false;
-        }
+        // allow ':' in values (safe after explicit key separator)
+        // if (str_contains($value, ':')) {
+        //     return false;
+        // }
 
         if (str_contains($value, '"') || str_contains($value, '\\')) {
             return false;
@@ -119,22 +120,20 @@ final class Primitives
     }
 
     /**
-     * @param int $length
-     * @param array|null $options // ['key' => ?string, 'fields' => ?string[], 'delimiter' => ?string, 'lengthMarker' => '#'|false|null]
-     * @return string
+     * @param  array|null  $options  // ['key' => ?string, 'fields' => ?string[], 'delimiter' => ?string, 'lengthMarker' => '#'|false]
      */
-    public static function formatHeader(int $length, ?array $options = null): string {
+    public static function formatHeader(int $length, ?array $options = null): string
+    {
         $key = $options['key'] ?? null;
         /** @var string[]|null $fields */
         $fields = $options['fields'] ?? null;
         $delimiter = $options['delimiter'] ?? Constants::COMMA;
-        $lengthMarker = $options['lengthMarker'] ?? false;
+        $lengthMarker = $options['lengthMarker'];
 
         $header = '';
 
         if ($key !== null && $key !== '') {
             // key followed by colon
-            // $header .= self::encodeKey($key).Constants::COLON;
             $header .= self::encodeKey($key);
         }
 

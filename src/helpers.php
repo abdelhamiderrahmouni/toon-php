@@ -2,8 +2,6 @@
 
 namespace Toon;
 
-use Toon\Types\EncodeOptions;
-
 if (! function_exists('Toon\encode')) {
     /**
      * Encode a PHP value into Toon format.

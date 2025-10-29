@@ -4,12 +4,10 @@ declare(strict_types=1);
 
 namespace Toon;
 
-use Toon\Types\ResolvedEncodeOptions;
-
 final class Encoders
 {
     // Encode normalized value
-    public static function encodeValue($value, ResolvedEncodeOptions $options): string
+    public static function encodeValue($value, EncodeOptions $options): string
     {
         if (Normalize::isJsonPrimitive($value)) {
             return Primitives::encodePrimitive($value, $options->delimiter);
@@ -27,14 +25,14 @@ final class Encoders
     }
 
     // Object encoding
-    public static function encodeObject(array $value, LineWriter $writer, int $depth, ResolvedEncodeOptions $options): void
+    public static function encodeObject(array $value, LineWriter $writer, int $depth, EncodeOptions $options): void
     {
         foreach (array_keys($value) as $key) {
             self::encodeKeyValuePair((string) $key, $value[$key], $writer, $depth, $options);
         }
     }
 
-    public static function encodeKeyValuePair(string $key, $value, LineWriter $writer, int $depth, ResolvedEncodeOptions $options): void
+    public static function encodeKeyValuePair(string $key, $value, LineWriter $writer, int $depth, EncodeOptions $options): void
     {
         $encodedKey = Primitives::encodeKey($key);
 
@@ -52,7 +50,7 @@ final class Encoders
     }
 
     // Array encoding
-    public static function encodeArray(?string $key, array $value, LineWriter $writer, int $depth, ResolvedEncodeOptions $options): void
+    public static function encodeArray(?string $key, array $value, LineWriter $writer, int $depth, EncodeOptions $options): void
     {
         if (count($value) === 0) {
             $header = Primitives::formatHeader(0, [
@@ -102,7 +100,7 @@ final class Encoders
     }
 
     // Primitive array encoding (inline)
-    public static function encodeInlinePrimitiveArray(?string $prefix, array $values, LineWriter $writer, int $depth, ResolvedEncodeOptions $options): void
+    public static function encodeInlinePrimitiveArray(?string $prefix, array $values, LineWriter $writer, int $depth, EncodeOptions $options): void
     {
         // top-level or object value: keep trailing colon in header
         $formatted = self::formatInlineArray($values, $options->delimiter, $prefix, $options->lengthMarker);
@@ -110,7 +108,7 @@ final class Encoders
     }
 
     // Array of arrays (expanded format)
-    public static function encodeArrayOfArraysAsListItems(?string $prefix, array $values, LineWriter $writer, int $depth, ResolvedEncodeOptions $options): void
+    public static function encodeArrayOfArraysAsListItems(?string $prefix, array $values, LineWriter $writer, int $depth, EncodeOptions $options): void
     {
         $header = Primitives::formatHeader(count($values), [
             'key' => $prefix,
@@ -121,8 +119,8 @@ final class Encoders
 
         foreach ($values as $arr) {
             if (Normalize::isArrayOfPrimitives($arr)) {
-                // inline array as list item value: omit trailing colon after [n]
-                $inline = self::formatInlineArray($arr, $options->delimiter, null, $options->lengthMarker, false);
+                // inline array as list item value: retain trailing colon after [n]
+                $inline = self::formatInlineArray($arr, $options->delimiter, null, $options->lengthMarker, true);
                 $writer->push($depth + 1, Constants::LIST_ITEM_PREFIX.$inline);
             }
         }
@@ -147,7 +145,7 @@ final class Encoders
     }
 
     // Array of objects (tabular format)
-    public static function encodeArrayOfObjectsAsTabular(?string $prefix, array $rows, array $header, LineWriter $writer, int $depth, ResolvedEncodeOptions $options): void
+    public static function encodeArrayOfObjectsAsTabular(?string $prefix, array $rows, array $header, LineWriter $writer, int $depth, EncodeOptions $options): void
     {
         $headerStr = Primitives::formatHeader(count($rows), [
             'key' => $prefix,
@@ -207,7 +205,7 @@ final class Encoders
         return true;
     }
 
-    private static function writeTabularRows(array $rows, array $header, LineWriter $writer, int $depth, ResolvedEncodeOptions $options): void
+    private static function writeTabularRows(array $rows, array $header, LineWriter $writer, int $depth, EncodeOptions $options): void
     {
         foreach ($rows as $row) {
             $values = [];
@@ -220,7 +218,7 @@ final class Encoders
     }
 
     // Array of objects (expanded / mixed format)
-    public static function encodeMixedArrayAsListItems(?string $prefix, array $items, LineWriter $writer, int $depth, ResolvedEncodeOptions $options): void
+    public static function encodeMixedArrayAsListItems(?string $prefix, array $items, LineWriter $writer, int $depth, EncodeOptions $options): void
     {
         $header = Primitives::formatHeader(count($items), [
             'key' => $prefix,
@@ -234,8 +232,8 @@ final class Encoders
                 $writer->push($depth + 1, Constants::LIST_ITEM_PREFIX.Primitives::encodePrimitive($item, $options->delimiter));
             } elseif (Normalize::isJsonArray($item)) {
                 if (Normalize::isArrayOfPrimitives($item)) {
-                    // omit trailing colon for inline array inside list
-                    $inline = self::formatInlineArray($item, $options->delimiter, null, $options->lengthMarker, false);
+                    // retain trailing colon for inline array inside list
+                    $inline = self::formatInlineArray($item, $options->delimiter, null, $options->lengthMarker, true);
                     $writer->push($depth + 1, Constants::LIST_ITEM_PREFIX.$inline);
                 }
                 // Note: complex arrays inside mixed arrays are not rendered here, mirroring TS behavior
@@ -245,7 +243,7 @@ final class Encoders
         }
     }
 
-    public static function encodeObjectAsListItem(array $obj, LineWriter $writer, int $depth, ResolvedEncodeOptions $options): void
+    public static function encodeObjectAsListItem(array $obj, LineWriter $writer, int $depth, EncodeOptions $options): void
     {
         $keys = array_keys($obj);
         if (count($keys) === 0) {
@@ -288,7 +286,7 @@ final class Encoders
                     if (Normalize::isJsonPrimitive($item)) {
                         $writer->push($depth + 1, Constants::LIST_ITEM_PREFIX.Primitives::encodePrimitive($item, $options->delimiter));
                     } elseif (Normalize::isJsonArray($item) && Normalize::isArrayOfPrimitives($item)) {
-                        $inline = self::formatInlineArray($item, $options->delimiter, null, $options->lengthMarker, false);
+                        $inline = self::formatInlineArray($item, $options->delimiter, null, $options->lengthMarker, true);
                         $writer->push($depth + 1, Constants::LIST_ITEM_PREFIX.$inline);
                     } elseif (Normalize::isJsonObject($item)) {
                         self::encodeObjectAsListItem($item, $writer, $depth + 1, $options);

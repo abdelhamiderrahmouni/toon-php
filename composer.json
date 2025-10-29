@@ -20,7 +20,7 @@
     ],
     "minimum-stability": "stable",
     "require": {
-		"php": ">=8.0"
+		"php": ">=8.1"
 	},
     "require-dev": {
         "pestphp/pest": "^4.1",

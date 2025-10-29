@@ -1,6 +1,6 @@
 <?php
 
-namespace Toon\Types;
+namespace Toon;
 
 /**
  * EncodeOptions:
@@ -10,10 +10,10 @@ namespace Toon\Types;
  */
 final class EncodeOptions
 {
-    public ?int $indent = null;
-
-    public ?string $delimiter = null;
-
-    /** @var string|false|null */
-    public $lengthMarker = null; // '#' | false | null
+    public function __construct(
+        public ?int $indent = 2,
+        public ?string $delimiter = Constants::DEFAULT_DELIMITER,
+        public string|false $lengthMarker = false,
+    )
+    {}
 }

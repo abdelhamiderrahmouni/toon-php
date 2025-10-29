@@ -73,10 +73,11 @@ declare(strict_types=1);
 use function Toon\encode;
 use Toon\Types\EncodeOptions;
 
-$opts = new EncodeOptions();
-$opts->indent = 4;       // default 2
-$opts->delimiter = "\t"; // default ","
-$opts->lengthMarker = '#'; // default false
+$opts = new EncodeOptions(
+    indent = 4,         // default 2
+    delimiter = "\t",   // default ","
+    lengthMarker = '#', // default false
+);
 
 echo encode(['tags' => [1, 2, 3]], $opts);
 ```
@@ -84,7 +85,7 @@ echo encode(['tags' => [1, 2, 3]], $opts);
 Output:
 
 ```
-tags:[#3	]: 1	2	3
+tags:[#3\t]: 1\t2\t3
 ```
 
 ---
@@ -168,6 +169,11 @@ Toon PHP normalizes input into a JSON-like shape before encoding:
         - `-0.0` canonicalized to `0`
         - `INF`, `-INF`, `NAN` normalized to `null`
 - `DateTimeInterface` → ISO 8601 string (`DATE_ATOM`)
+- `Stringable` → cast to string
+- `JsonSerializable` → `jsonSerialize()` result is normalized recursively
+- Enums:
+    - `BackedEnum` → backing value (then normalized)
+    - `UnitEnum` → enum name
 - Arrays:
     - List arrays (0..n-1 integer keys) are treated as arrays
     - Associative arrays are treated as objects (maps)
@@ -217,8 +223,8 @@ encode(['rows' => [[1, 2], [3]]]);
 
 ```
 rows:[2]:
-  - [2] 1,2
-  - [1] 3
+  - [2]: 1,2
+  - [1]: 3
 ```
 
 ### Arrays of Objects (Tabular)
@@ -269,7 +275,7 @@ encode([
 ```
 items:[4]:
   - 1
-  - [2] a,b
+  - [2]: a,b
   - x: 1
   - z
 ```
@@ -305,10 +311,11 @@ items:[4]:
 ```php
 use Toon\Types\EncodeOptions;
 
-$opts = new EncodeOptions();
-$opts->indent = 2;       // default: 2
-$opts->delimiter = ",";  // default: ","
-$opts->lengthMarker = '#'; // default: false
+$opts = new EncodeOptions(
+    indent = 2,         // default: 2
+    delimiter = ",",    // default: ","
+    lengthMarker = '#', // default: false
+);
 ```
 
 - `indent` — spaces per indentation level
@@ -334,7 +341,8 @@ vendor/bin/pest
 
 - PHP-specific normalization:
     - `DateTimeInterface` → ISO string
-    - `Traversable` and objects → arrays/associative arrays
+    - `Traversable`, `JsonSerializable`, `Stringable`, and Enums → normalized as described
+    - Objects → arrays/associative arrays
 - No BigInt handling (not applicable to PHP)
 - Arrays are identified as:
     - List arrays (0..n-1) → arrays
