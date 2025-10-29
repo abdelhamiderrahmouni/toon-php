@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use Toon\EncodeOptions;
+
 use function Toon\encode;
 
 it('custom delimiter applies to headers and rows', function () {

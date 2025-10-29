@@ -16,4 +16,3 @@ it('non-finite numbers are normalized to null', function () {
     expect(encode(-INF))->toBe('null');
     expect(encode(NAN))->toBe('null');
 });
-

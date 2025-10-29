@@ -41,4 +41,3 @@ user:
 TXT;
     expect(encode($input))->toBe($expected);
 });
-

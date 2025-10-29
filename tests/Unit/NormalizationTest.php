@@ -3,6 +3,7 @@
 declare(strict_types=1);
 
 use DateTimeImmutable;
+
 use function Toon\encode;
 
 it('normalizes DateTimeInterface to ISO string', function () {
@@ -11,7 +12,9 @@ it('normalizes DateTimeInterface to ISO string', function () {
 });
 
 it('normalizes Traversable to array', function () {
-    $gen = (function () { yield 1; yield 2; })();
+    $gen = (function () {
+        yield 1;
+        yield 2;
+    })();
     expect(encode($gen))->toBe('[2]: 1,2');
 });
-

@@ -14,6 +14,5 @@ final class EncodeOptions
         public ?int $indent = 2,
         public ?string $delimiter = Constants::DEFAULT_DELIMITER,
         public string|false $lengthMarker = false,
-    )
-    {}
+    ) {}
 }

@@ -15,8 +15,7 @@ it('string that looks boolean is quoted', function () {
 });
 
 it('escapes quotes, backslashes and control chars', function () {
-    expect(encode("a\"b"))->toBe('"a\\"b"');
-    expect(encode("a\\b"))->toBe('"a\\\\b"');
+    expect(encode('a"b'))->toBe('"a\\"b"');
+    expect(encode('a\\b'))->toBe('"a\\\\b"');
     expect(encode("a\nb"))->toBe('"a\\nb"');
 });
-
