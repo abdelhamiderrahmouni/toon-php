@@ -30,6 +30,7 @@ final class Normalize
             if (is_float($value) && self::isNegativeZero($value)) {
                 return 0.0;
             }
+
             if (is_infinite($value) || is_nan($value)) {
                 return null;
             }
@@ -42,12 +43,9 @@ final class Normalize
         }
 
         if (is_array($value)) {
-            $result = [];
-            foreach ($value as $k => $v) {
-                $result[$k] = self::normalizeValue($v);
-            }
-
-            return $result;
+            return array_map(function ($v) {
+                return self::normalizeValue($v);
+            }, $value);
         }
 
         if ($value instanceof Traversable) {

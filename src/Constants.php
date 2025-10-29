@@ -7,52 +7,52 @@ namespace Toon;
 final class Constants
 {
     // List markers
-    public const string LIST_ITEM_MARKER = '-';
+    public const LIST_ITEM_MARKER = '-';
 
-    public const string LIST_ITEM_PREFIX = '- ';
+    public const LIST_ITEM_PREFIX = '- ';
 
     // Structural characters
-    public const string COMMA = ',';
+    public const COMMA = ',';
 
-    public const string COLON = ':';
+    public const COLON = ':';
 
-    public const string SPACE = ' ';
+    public const SPACE = ' ';
 
-    public const string PIPE = '|';
+    public const PIPE = '|';
 
     // Brackets and braces
-    public const string OPEN_BRACKET = '[';
+    public const OPEN_BRACKET = '[';
 
-    public const string CLOSE_BRACKET = ']';
+    public const CLOSE_BRACKET = ']';
 
-    public const string OPEN_BRACE = '{';
+    public const OPEN_BRACE = '{';
 
-    public const string CLOSE_BRACE = '}';
+    public const CLOSE_BRACE = '}';
 
     // Literals
-    public const string NULL_LITERAL = 'null';
+    public const NULL_LITERAL = 'null';
 
-    public const string TRUE_LITERAL = 'true';
+    public const TRUE_LITERAL = 'true';
 
-    public const string FALSE_LITERAL = 'false';
+    public const FALSE_LITERAL = 'false';
 
     // Escape characters
-    public const string BACKSLASH = '\\';
+    public const BACKSLASH = '\\';
 
-    public const string DOUBLE_QUOTE = '"';
+    public const DOUBLE_QUOTE = '"';
 
-    public const string NEWLINE = "\n";
+    public const NEWLINE = "\n";
 
-    public const string CARRIAGE_RETURN = "\r";
+    public const CARRIAGE_RETURN = "\r";
 
-    public const string TAB = "\t";
+    public const TAB = "\t";
 
     // Delimiters
-    public const array DELIMITERS = [
+    public const DELIMITERS = [
         'comma' => self::COMMA,
         'tab' => self::TAB,
         'pipe' => self::PIPE,
     ];
 
-    public const string DEFAULT_DELIMITER = self::DELIMITERS['comma'];
+    public const DEFAULT_DELIMITER = self::DELIMITERS['comma'];
 }

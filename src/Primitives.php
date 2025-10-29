@@ -23,6 +23,7 @@ final class Primitives
             if (is_float($value) && self::isNegativeZero($value)) {
                 $value = 0.0;
             }
+
             if (is_infinite($value) || is_nan($value)) {
                 return Constants::NULL_LITERAL;
             }
